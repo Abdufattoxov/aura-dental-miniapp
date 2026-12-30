@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="uz"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura Dental — Admin Boshqaruv</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'emerald-teal': '#0F4C5C',
+        'mint-highlight': '#14B8A6',
+        'mint-tint': '#ECFDF9',
+        'star-gold': '#F59E0B',
+        'success': '#0D9488',
+        'on-success': '#1D1D1D',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#003731',
+        'light-primary': '#0F4C5C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCF5FF',
+        'light-on-primary-container': '#003542',
+        'light-secondary': '#006B5F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1FAF3',
+        'light-on-secondary-container': '#003731',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#111827',
+        'light-surface': '#F7F8FA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F7',
+        'light-surface-container': '#E9ECF0',
+        'light-surface-container-high': '#E1E5EA',
+        'light-on-surface': '#111827',
+        'light-on-surface-variant': '#52606D',
+        'light-outline': '#7B8794',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#4FDBC8',
+        'dark-on-primary': '#003542',
+        'dark-primary-container': '#0F4C5C',
+        'dark-on-primary-container': '#DCF5FF',
+        'dark-secondary': '#25BFAD',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005048',
+        'dark-on-secondary-container': '#B4FFF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1416',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F1416',
+        'dark-surface-container-lowest': '#171E21',
+        'dark-surface-container-low': '#1E272B',
+        'dark-surface-container': '#263136',
+        'dark-surface-container-high': '#303D43',
+        'dark-on-surface': '#F1F5F9',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#2A363B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-light-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">Aura Dental</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Admin Panel</h1>
+      </div>
+
+      <!-- Date Filter Pill -->
+      <!-- COMPONENT: chip-filter-date -->
+      <button id="dateFilterBtn" data-component-id="chip-filter-date" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm text-light-on-surface hover:border-light-primary transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-body-lg text-light-secondary" aria-hidden="true">calendar_today</span>
+        <span id="dateFilterLabel" data-design-text-token="label-md" class="font-label text-label-md">Bugun / Shu oy</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pb-section flex flex-col gap-section">
+
+      <!-- 2x2 KPI Metric Cards Grid -->
+      <section aria-label="Asosiy ko‘rsatkichlar" class="grid grid-cols-2 gap-gutter-md items-stretch">
+
+        <!-- KPI 1: Haqiqiy tushum -->
+        <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Haqiqiy tushum</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container tabular-nums shrink-0">+18%</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">4 850 000 so‘m</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Tasdiqlangan to‘lovlar</span>
+          </div>
+        </article>
+
+        <!-- KPI 2: Kutilayotgan -->
+        <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Kutilayotgan</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-star-gold/15 text-light-on-surface shrink-0">Kutilmoqda</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">1 600 000 so‘m</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">3 ta faol yozuv</span>
+          </div>
+        </article>
+
+        <!-- KPI 3: Obunachilar -->
+        <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Obunachilar</span>
+            <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">group</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">342 ta</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary tabular-nums">+14 bugun</span>
+          </div>
+        </article>
+
+        <!-- KPI 4: Bugungi qabullar -->
+        <article data-component-id="card-kpi" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-sm border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Bugungi qabullar</span>
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">event_available</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">9 ta</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">6 keldi • 3 kutilmoqda</span>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- Weekly Revenue Bar Chart Card -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-xl p-gutter-xl shadow-sm border border-light-outline-variant flex flex-col gap-gutter-lg">
+        <header class="flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Haftalik tushum</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">So‘nggi 7 kunlik dinamika</span>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-mint-tint text-light-primary tabular-nums">12.4 mln so‘m</span>
+        </header>
+
+        <!-- Minimalist Bar Chart -->
+        <div class="grid grid-cols-7 gap-gutter-sm items-end h-36 pt-gutter-md">
+          <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+            <div class="w-full h-14 rounded-t-sm bg-light-primary-container"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Du</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+            <div class="w-full h-20 rounded-t-sm bg-light-primary-container"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Se</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+            <div class="w-full h-16 rounded-t-sm bg-light-primary-container"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ch</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+            <div class="w-full h-24 rounded-t-sm bg-light-secondary"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Pa</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+            <div class="w-full h-28 rounded-t-sm bg-light-primary"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Ju</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+            <div class="w-full h-24 rounded-t-sm bg-mint-highlight"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Sh</span>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-sm h-full justify-end">
+            <div class="w-full h-10 rounded-t-sm bg-light-surface-container"></div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ya</span>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Bottom Admin Tab Bar -->
+    <!-- COMPONENT: tabs-with-icon -->
+    <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Admin navigatsiyasi" class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant rounded-t-xl px-gutter-md py-gutter-sm shadow-sm">
+      <div role="tablist" class="grid grid-cols-4 gap-gutter-xs">
+        <a role="tab" aria-selected="true" href="../admin-boshqaruv/AdminBoshqaruv.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Statistika</span>
+        </a>
+        <a role="tab" aria-selected="false" href="../qabullar-boshqaruvi/QabullarBoshqaruvi.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event_note</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Qabullar</span>
+        </a>
+        <a role="tab" aria-selected="false" href="../mijozlar-bazasi/MijozlarBazasi.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mijozlar</span>
+        </a>
+        <a role="tab" aria-selected="false" href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sozlamalar</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+
+</body></html>

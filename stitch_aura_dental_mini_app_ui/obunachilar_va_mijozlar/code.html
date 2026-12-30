@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="uz"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aura Dental — Obunachilar va Mijozlar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'emerald-teal': '#0F4C5C',
+        'mint-highlight': '#14B8A6',
+        'mint-tint': '#ECFDF9',
+        'star-gold': '#F59E0B',
+        'success': '#0D9488',
+        'on-success': '#1D1D1D',
+        'success-container': '#CCFBF1',
+        'on-success-container': '#003731',
+        'light-primary': '#0F4C5C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCF5FF',
+        'light-on-primary-container': '#003542',
+        'light-secondary': '#006B5F',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1FAF3',
+        'light-on-secondary-container': '#003731',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F8FA',
+        'light-on-background': '#111827',
+        'light-surface': '#F7F8FA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F7',
+        'light-surface-container': '#E9ECF0',
+        'light-surface-container-high': '#E1E5EA',
+        'light-on-surface': '#111827',
+        'light-on-surface-variant': '#52606D',
+        'light-outline': '#7B8794',
+        'light-outline-variant': '#E2E8F0',
+        'dark-primary': '#4FDBC8',
+        'dark-on-primary': '#003542',
+        'dark-primary-container': '#0F4C5C',
+        'dark-on-primary-container': '#DCF5FF',
+        'dark-secondary': '#25BFAD',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005048',
+        'dark-on-secondary-container': '#B4FFF1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1416',
+        'dark-on-background': '#F1F5F9',
+        'dark-surface': '#0F1416',
+        'dark-surface-container-lowest': '#171E21',
+        'dark-surface-container-low': '#1E272B',
+        'dark-surface-container': '#263136',
+        'dark-surface-container-high': '#303D43',
+        'dark-on-surface': '#F1F5F9',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#2A363B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] flex flex-col max-w-md mx-auto bg-light-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header & Search Bar -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Mijozlar bazasi</h1>
+
+        <!-- Compact Emerald Excel Export Button -->
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 active:scale-95 transition-transform duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Excel (.xlsx)</span>
+        </button>
+      </div>
+
+      <!-- Clean Search Bar -->
+      <!-- COMPONENT: input-field-icon -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="relative flex items-center">
+        <span aria-hidden="true" class="material-symbols-outlined absolute left-gutter-lg text-light-on-surface-variant text-title-md pointer-events-none">search</span>
+        <input id="clientSearchInput" type="search" placeholder="Ism yoki telefon raqam bo‘yicha qidirish..." class="w-full pl-11 pr-gutter-lg py-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none shadow-sm transition-colors duration-state-change">
+      </label>
+    </header>
+
+    <!-- Client List Rows -->
+    <main class="flex-1 px-page-margin pb-section flex flex-col gap-gutter-md">
+
+      <!-- Client 1 -->
+      <article class="client-row bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-11 h-11 rounded-full bg-mint-tint text-light-primary flex items-center justify-center shrink-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">MA</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Madina Aliyeva</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">+998 90 555 44 33</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-primary tabular-nums">1 250 000 so‘m</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant tabular-nums">3 marta kelgan</span>
+        </div>
+      </article>
+
+      <!-- Client 2 -->
+      <article class="client-row bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">AT</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Azizbek Tursunov</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">+998 90 123 45 67</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-primary tabular-nums">450 000 so‘m</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant tabular-nums">2 marta kelgan</span>
+        </div>
+      </article>
+
+      <!-- Client 3 -->
+      <article class="client-row bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-11 h-11 rounded-full bg-mint-tint text-light-primary flex items-center justify-center shrink-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">JB</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Jasur Bekmurodov</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">+998 93 412 88 10</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-primary tabular-nums">1 800 000 so‘m</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant tabular-nums">4 marta kelgan</span>
+        </div>
+      </article>
+
+      <!-- Client 4 -->
+      <article class="client-row bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">DN</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Dilnoza Nazarova</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">+998 97 701 22 09</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-primary tabular-nums">350 000 so‘m</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant tabular-nums">1 marta kelgan</span>
+        </div>
+      </article>
+
+      <!-- Client 5 -->
+      <article class="client-row bg-light-surface-container-lowest rounded-lg p-gutter-lg shadow-sm border border-light-outline-variant flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-11 h-11 rounded-full bg-mint-tint text-light-primary flex items-center justify-center shrink-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm">SR</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sardor Rustamov</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">+998 99 845 11 76</span>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-gutter-xs shrink-0">
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-primary tabular-nums">2 400 000 so‘m</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface-variant tabular-nums">5 marta kelgan</span>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Bottom Admin Tab Bar (Shell Parity) -->
+    <!-- COMPONENT: tabs-with-icon -->
+    <nav data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon" aria-label="Admin navigatsiyasi" class="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant rounded-t-xl px-gutter-md py-gutter-sm shadow-sm">
+      <div role="tablist" class="grid grid-cols-4 gap-gutter-xs">
+        <a role="tab" aria-selected="false" href="../admin-boshqaruv/AdminBoshqaruv.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Statistika</span>
+        </a>
+        <a role="tab" aria-selected="false" href="../qabullar-boshqaruvi/QabullarBoshqaruvi.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">event_note</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Qabullar</span>
+        </a>
+        <a role="tab" aria-selected="true" href="../mijozlar-bazasi/MijozlarBazasi.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-primary">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Mijozlar</span>
+        </a>
+        <a role="tab" aria-selected="false" href="#" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs rounded-md text-light-on-surface-variant hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sozlamalar</span>
+        </a>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const input = document.getElementById('clientSearchInput');
+      const rows = document.querySelectorAll('.client-row');
+      if (input) {
+        input.addEventListener('input', function () {
+          const query = input.value.trim().toLowerCase();
+          rows.forEach(function (row) {
+            const text = row.textContent.toLowerCase();
+            if (!query || text.indexOf(query) !== -1) {
+              row.removeAttribute('hidden');
+            } else {
+              row.setAttribute('hidden', '');
+            }
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
