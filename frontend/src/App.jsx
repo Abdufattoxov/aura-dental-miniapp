@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { ShieldCheck, User } from 'lucide-react';
 import { api } from './lib/api';
-import { initTelegramApp, getTelegramUser, setupBackButton } from './lib/telegram';
+import { initTelegramApp, getTelegramUser, setupBackButton, hapticImpact } from './lib/telegram';
 import { getNext7Days } from './lib/format';
+import { detectInitialLang, saveLangLocal, normalizeLang, t } from './i18n';
 import ClientBottomNav from './components/ClientBottomNav';
 import AdminBottomNav from './components/AdminBottomNav';
 import Toast from './components/Toast';
@@ -16,8 +17,15 @@ import AdminAppointmentsPage from './pages/AdminAppointmentsPage';
 import AdminClientsPage from './pages/AdminClientsPage';
 import AdminSettingsPage from './pages/AdminSettingsPage';
 
+const LANG_OPTIONS = [
+  { code: 'uz', label: 'UZ' },
+  { code: 'ru', label: 'RU' },
+  { code: 'en', label: 'EN' },
+];
+
 export default function App() {
   const [tgUser] = useState(() => getTelegramUser());
+  const [lang, setLang] = useState(() => detectInitialLang(tgUser.language_code));
   const [isAdmin, setIsAdmin] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
   const [canAccessAdmin, setCanAccessAdmin] = useState(false);
@@ -31,7 +39,6 @@ export default function App() {
   const [services, setServices] = useState([]);
   const [doctors, setDoctors] = useState([]);
 
-  // Booking flow state
   const [selectedService, setSelectedService] = useState(null);
   const [selectedDoctor, setSelectedDoctor] = useState(null);
   const [selectedDate, setSelectedDate] = useState(() => getNext7Days()[0]?.iso || '');
@@ -43,6 +50,17 @@ export default function App() {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3200);
   }, []);
+
+  const handleChangeLang = useCallback(
+    (nextCode) => {
+      const normalized = normalizeLang(nextCode);
+      hapticImpact('light');
+      setLang(normalized);
+      saveLangLocal(normalized);
+      api.setUserLang(tgUser.telegram_id, normalized).catch(() => {});
+    },
+    [tgUser.telegram_id]
+  );
 
   const loadCatalog = useCallback(async () => {
     try {
@@ -65,11 +83,13 @@ export default function App() {
   useEffect(() => {
     initTelegramApp();
     loadCatalog();
+    const initialLang = detectInitialLang(tgUser.language_code);
     api
       .syncUser({
         telegram_id: tgUser.telegram_id,
         full_name: tgUser.full_name,
         username: tgUser.username,
+        lang: initialLang,
       })
       .then((res) => {
         const adm = Boolean(res?.is_admin);
@@ -78,6 +98,10 @@ export default function App() {
         setIsAdmin(adm);
         setDemoMode(demo);
         setCanAccessAdmin(can);
+        if (res?.lang && !localStorage.getItem('aura_dental_lang')) {
+          setLang(normalizeLang(res.lang));
+          saveLangLocal(res.lang);
+        }
         if (!can) {
           setMode('client');
           setScreen('home');
@@ -101,7 +125,6 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // Telegram BackButton integration for sub-screens
   useEffect(() => {
     const isSub = mode === 'client' && (screen === 'doctor-time' || screen === 'confirm');
     return setupBackButton(isSub, () => {
@@ -139,16 +162,39 @@ export default function App() {
     mode === 'client' &&
     (screen === 'home' || screen === 'services' || screen === 'my-appointments');
   const showAdminNav = mode === 'admin' && canAccessAdmin;
-  const showAdminSwitcher = canAccessAdmin;
 
   return (
     <div className="min-h-screen bg-light-background flex flex-col items-center">
       <div className="w-full max-w-md min-h-screen flex flex-col bg-light-background relative shadow-sm">
         <Toast toast={toast} />
 
-        {/* Role Switcher (only shown if is_admin or DEMO_MODE=true) */}
-        {showAdminSwitcher ? (
-          <div className="px-page-margin pt-2 flex justify-end">
+        {/* Top Utility Bar: Compact UZ | RU | EN switcher + optional Role Switcher */}
+        <div className="px-page-margin pt-2 flex items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="Language"
+            className="inline-flex items-center p-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant"
+          >
+            {LANG_OPTIONS.map((opt) => {
+              const active = lang === opt.code;
+              return (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => handleChangeLang(opt.code)}
+                  className={`px-2 py-0.5 rounded-full font-label text-[11px] font-semibold transition-colors ${
+                    active
+                      ? 'bg-light-primary text-light-on-primary shadow-sm'
+                      : 'text-light-on-surface-variant hover:text-light-on-surface'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {canAccessAdmin ? (
             <div className="inline-flex items-center p-0.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
               <button
                 type="button"
@@ -160,7 +206,7 @@ export default function App() {
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
-                Mijoz
+                {t(lang, 'role_client')}
               </button>
               <button
                 type="button"
@@ -172,16 +218,16 @@ export default function App() {
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Admin
+                {t(lang, 'role_admin')}
               </button>
             </div>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
         {/* Demo Mode Banner in Admin Panel */}
         {mode === 'admin' && demoMode ? (
           <div className="mx-page-margin mt-2 px-gutter-md py-gutter-sm rounded-lg bg-star-gold/15 border border-star-gold/40 text-light-on-surface font-body text-body-sm">
-            👁 Demo rejim: Real klinikada bu bo‘lim faqat rahbar Telegram ID’siga ko‘rinadi.
+            {t(lang, 'demo_banner')}
           </div>
         ) : null}
 
@@ -191,6 +237,7 @@ export default function App() {
             user={tgUser}
             clinic={clinic}
             services={services}
+            lang={lang}
             onQuickBook={handleQuickBook}
             onSelectService={handleSelectService}
             onOpenServices={() => setScreen('services')}
@@ -198,7 +245,11 @@ export default function App() {
         )}
 
         {mode === 'client' && screen === 'services' && (
-          <ServicesPage services={services} onSelectService={handleSelectService} />
+          <ServicesPage
+            services={services}
+            lang={lang}
+            onSelectService={handleSelectService}
+          />
         )}
 
         {mode === 'client' && screen === 'doctor-time' && (
@@ -211,6 +262,7 @@ export default function App() {
             onSelectDate={setSelectedDate}
             selectedSlot={selectedSlot}
             onSelectSlot={setSelectedSlot}
+            lang={lang}
             onBack={() => setScreen('services')}
             onContinue={() => setScreen('confirm')}
           />
@@ -224,6 +276,7 @@ export default function App() {
             doctor={selectedDoctor}
             date={selectedDate}
             timeSlot={selectedSlot}
+            lang={lang}
             onBack={() => setScreen('doctor-time')}
             onBooked={() => setSelectedSlot('')}
             onGoMyAppointments={() => setScreen('my-appointments')}
@@ -235,6 +288,7 @@ export default function App() {
           <MyAppointmentsPage
             user={tgUser}
             clinic={clinic}
+            lang={lang}
             onQuickBook={handleQuickBook}
             showToast={showToast}
           />
@@ -242,24 +296,26 @@ export default function App() {
 
         {/* Admin Mode Screens */}
         {mode === 'admin' && (screen === 'admin-stats' || !screen.startsWith('admin-')) && (
-          <AdminStatsPage adminId={tgUser.telegram_id} showToast={showToast} />
+          <AdminStatsPage adminId={tgUser.telegram_id} lang={lang} showToast={showToast} />
         )}
 
         {mode === 'admin' && screen === 'admin-appointments' && (
           <AdminAppointmentsPage
             adminId={tgUser.telegram_id}
+            lang={lang}
             onOpenBlockSlots={() => setScreen('admin-settings')}
             showToast={showToast}
           />
         )}
 
         {mode === 'admin' && screen === 'admin-clients' && (
-          <AdminClientsPage adminId={tgUser.telegram_id} showToast={showToast} />
+          <AdminClientsPage adminId={tgUser.telegram_id} lang={lang} showToast={showToast} />
         )}
 
         {mode === 'admin' && screen === 'admin-settings' && (
           <AdminSettingsPage
             adminId={tgUser.telegram_id}
+            lang={lang}
             onCatalogChanged={loadCatalog}
             showToast={showToast}
           />
@@ -267,12 +323,13 @@ export default function App() {
 
         {/* Persistent Bottom Navigation */}
         {showClientNav ? (
-          <ClientBottomNav activeTab={screen} onNavigate={setScreen} />
+          <ClientBottomNav activeTab={screen} onNavigate={setScreen} lang={lang} />
         ) : null}
         {showAdminNav ? (
           <AdminBottomNav
             activeTab={screen.startsWith('admin-') ? screen : 'admin-stats'}
             onNavigate={setScreen}
+            lang={lang}
           />
         ) : null}
       </div>

@@ -1,19 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Pencil, Check, X, Ban, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
-import { formatPrice, formatUzDate, getNext7Days } from '../lib/format';
+import { getNext7Days } from '../lib/format';
 import { hapticNotification } from '../lib/telegram';
+import {
+  t,
+  formatCurrency,
+  formatDateLocalized,
+  localizeServiceName,
+  localizeSpecialty,
+} from '../i18n';
 
 const TIME_SLOTS = ['09:30', '10:30', '11:00', '12:30', '14:00', '15:30', '17:00'];
 
-export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast }) {
+export default function AdminSettingsPage({
+  adminId,
+  lang = 'uz',
+  onCatalogChanged,
+  showToast,
+}) {
   const [services, setServices] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [blockedSlots, setBlockedSlots] = useState([]);
   const [editingServiceId, setEditingServiceId] = useState(null);
   const [editPrice, setEditPrice] = useState('');
 
-  // Block slot form
   const [blockForm, setBlockForm] = useState({
     doctor_id: '',
     date: getNext7Days()[0]?.iso || '',
@@ -50,7 +61,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
         setBlockForm((prev) => ({ ...prev, doctor_id: String(docs[0].id) }));
       }
     } catch {
-      showToast('Ma’lumotlarni yuklab bo‘lmadi', 'error');
+      showToast(t(lang, 'error_generic'), 'error');
     }
   };
 
@@ -73,10 +84,10 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
       );
       setBlockForm((prev) => ({ ...prev, reason: '' }));
       hapticNotification('success');
-      showToast(blockForm.full_day ? 'Butun kun yopildi' : 'Soat yopildi');
+      showToast(t(lang, blockForm.full_day ? 'toast_day_blocked' : 'toast_slot_blocked'));
       await load();
     } catch (err) {
-      showToast(err.message || 'Xatolik yuz berdi', 'error');
+      showToast(err.message || t(lang, 'error_generic'), 'error');
     }
   };
 
@@ -84,10 +95,10 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
     try {
       await api.deleteBlockedSlot(id, adminId);
       hapticNotification('success');
-      showToast('Vaqt qayta ochildi');
+      showToast(t(lang, 'toast_unblocked'));
       await load();
     } catch (err) {
-      showToast(err.message || 'Xatolik yuz berdi', 'error');
+      showToast(err.message || t(lang, 'error_generic'), 'error');
     }
   };
 
@@ -96,11 +107,11 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
       await api.updateService(svc.id, { price: parseInt(editPrice || '0', 10) }, adminId);
       setEditingServiceId(null);
       hapticNotification('success');
-      showToast('Narx yangilandi');
+      showToast(t(lang, 'toast_price_updated'));
       await load();
       onCatalogChanged?.();
     } catch (err) {
-      showToast(err.message || 'Xatolik yuz berdi', 'error');
+      showToast(err.message || t(lang, 'error_generic'), 'error');
     }
   };
 
@@ -118,11 +129,11 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
       );
       setNewSvc({ name: '', category: 'davolash', duration_min: 30, price: 250000, description: '' });
       hapticNotification('success');
-      showToast('Yangi xizmat qo‘shildi');
+      showToast(t(lang, 'toast_service_added'));
       await load();
       onCatalogChanged?.();
     } catch (err) {
-      showToast(err.message || 'Xatolik yuz berdi', 'error');
+      showToast(err.message || t(lang, 'error_generic'), 'error');
     }
   };
 
@@ -139,28 +150,29 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
       );
       setNewDoc({ name: '', specialty: '', experience_years: 5, photo_url: '/images/image_1.png' });
       hapticNotification('success');
-      showToast('Yangi shifokor qo‘shildi');
+      showToast(t(lang, 'toast_doctor_added'));
       await load();
       onCatalogChanged?.();
     } catch (err) {
-      showToast(err.message || 'Xatolik yuz berdi', 'error');
+      showToast(err.message || t(lang, 'error_generic'), 'error');
     }
   };
 
   return (
     <div className="flex flex-col flex-1">
-      <header className="px-page-margin pt-gutter-xl pb-gutter-md">
-        <h1 className="font-headline text-headline-lg text-light-on-surface">Sozlamalar</h1>
+      <header className="px-page-margin pt-gutter-lg pb-gutter-md">
+        <h1 className="font-headline text-headline-lg text-light-on-surface">
+          {t(lang, 'settings_title')}
+        </h1>
         <p className="font-body text-body-sm text-light-on-surface-variant">
-          Band vaqtlarni yopish, xizmatlar va shifokorlar boshqaruvi
+          {t(lang, 'settings_sub')}
         </p>
       </header>
 
       <main className="flex-1 px-page-margin pb-section flex flex-col gap-section">
-        {/* Block Slots / Full Day Section */}
         <section className="flex flex-col gap-gutter-md">
           <h2 className="font-title text-title-md text-light-on-surface flex items-center gap-1.5">
-            <Ban className="w-4 h-4 text-light-error" /> Shifokor vaqtini yopish
+            <Ban className="w-4 h-4 text-light-error" /> {t(lang, 'block_section_title')}
           </h2>
 
           <form
@@ -195,7 +207,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
                 onChange={(e) => setBlockForm({ ...blockForm, full_day: e.target.checked })}
                 className="rounded border-light-outline-variant text-light-primary focus:ring-light-primary"
               />
-              <span>Butun kunni yopish</span>
+              <span>{t(lang, 'full_day_chk')}</span>
             </label>
 
             {!blockForm.full_day ? (
@@ -219,7 +231,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
 
             <input
               type="text"
-              placeholder="Sabab (ixtiyoriy, masalan: Dam olish kuni)"
+              placeholder={t(lang, 'block_reason_ph')}
               value={blockForm.reason}
               onChange={(e) => setBlockForm({ ...blockForm, reason: e.target.value })}
               className="px-3 py-2 rounded-md border border-light-outline-variant text-body-sm"
@@ -228,7 +240,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
               type="submit"
               className="py-2.5 rounded-md bg-light-error text-white font-label text-label-md hover:opacity-95"
             >
-              🚫 Vaqtni yopish
+              {t(lang, 'block_submit')}
             </button>
           </form>
 
@@ -241,9 +253,9 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
                 >
                   <div className="min-w-0">
                     <div className="font-title text-title-sm text-light-on-surface truncate">
-                      {b.doctor_name} • {formatUzDate(b.date)}{' '}
+                      {b.doctor_name} • {formatDateLocalized(b.date, lang)}{' '}
                       <span className="text-light-error">
-                        {b.time_slot ? `(${b.time_slot})` : '(Butun kun)'}
+                        {b.time_slot ? `(${b.time_slot})` : t(lang, 'full_day_tag')}
                       </span>
                     </div>
                     {b.reason ? (
@@ -258,7 +270,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-mint-tint text-light-primary font-label text-label-sm shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    Ochish
+                    {t(lang, 'unblock_btn')}
                   </button>
                 </div>
               ))}
@@ -266,9 +278,10 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
           ) : null}
         </section>
 
-        {/* Services Price Edit */}
         <section className="flex flex-col gap-gutter-md">
-          <h2 className="font-title text-title-md text-light-on-surface">Xizmatlar va narxlar</h2>
+          <h2 className="font-title text-title-md text-light-on-surface">
+            {t(lang, 'services_edit_title')}
+          </h2>
           <div className="flex flex-col gap-gutter-sm">
             {services.map((svc) => (
               <div
@@ -277,10 +290,10 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
               >
                 <div className="min-w-0">
                   <div className="font-title text-title-sm text-light-on-surface truncate">
-                    {svc.name}
+                    {localizeServiceName(svc, lang)}
                   </div>
                   <div className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-                    {svc.duration_min} daq • {svc.category}
+                    {svc.duration_min} {t(lang, 'min')} • {t(lang, `cat_${svc.category}`)}
                   </div>
                 </div>
                 {editingServiceId === svc.id ? (
@@ -315,7 +328,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
                     }}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-mint-tint text-light-primary font-label text-label-sm tabular-nums shrink-0"
                   >
-                    <span>{formatPrice(svc.price)}</span>
+                    <span>{formatCurrency(svc.price, lang)}</span>
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -323,18 +336,17 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
             ))}
           </div>
 
-          {/* Add Service Form */}
           <form
             onSubmit={handleAddService}
             className="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-sm"
           >
             <h3 className="font-title text-title-sm text-light-on-surface flex items-center gap-1.5">
-              <Plus className="w-4 h-4 text-light-primary" /> Yangi xizmat qo‘shish
+              <Plus className="w-4 h-4 text-light-primary" /> {t(lang, 'add_service_title')}
             </h3>
             <input
               type="text"
               required
-              placeholder="Xizmat nomi"
+              placeholder={t(lang, 'service_name_ph')}
               value={newSvc.name}
               onChange={(e) => setNewSvc({ ...newSvc, name: e.target.value })}
               className="px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
@@ -345,13 +357,13 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
                 onChange={(e) => setNewSvc({ ...newSvc, category: e.target.value })}
                 className="px-2 py-2 rounded-md border border-light-outline-variant text-body-sm bg-white"
               >
-                <option value="davolash">Davolash</option>
-                <option value="estetika">Estetika</option>
-                <option value="implant">Implant</option>
+                <option value="davolash">{t(lang, 'cat_davolash')}</option>
+                <option value="estetika">{t(lang, 'cat_estetika')}</option>
+                <option value="implant">{t(lang, 'cat_implant')}</option>
               </select>
               <input
                 type="number"
-                placeholder="Daq"
+                placeholder={t(lang, 'duration_ph')}
                 min="5"
                 value={newSvc.duration_min}
                 onChange={(e) => setNewSvc({ ...newSvc, duration_min: e.target.value })}
@@ -359,7 +371,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
               />
               <input
                 type="number"
-                placeholder="Narx"
+                placeholder={t(lang, 'price_ph')}
                 min="0"
                 step="1000"
                 value={newSvc.price}
@@ -371,14 +383,15 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
               type="submit"
               className="py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95"
             >
-              Xizmatni saqlash
+              {t(lang, 'save_service_btn')}
             </button>
           </form>
         </section>
 
-        {/* Doctors Section */}
         <section className="flex flex-col gap-gutter-md">
-          <h2 className="font-title text-title-md text-light-on-surface">Shifokorlar</h2>
+          <h2 className="font-title text-title-md text-light-on-surface">
+            {t(lang, 'doctors_title')}
+          </h2>
           <div className="flex flex-col gap-gutter-sm">
             {doctors.map((doc) => (
               <div
@@ -395,7 +408,8 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
                     {doc.name}
                   </div>
                   <div className="font-body text-body-sm text-light-on-surface-variant">
-                    {doc.specialty} • {doc.experience_years} yil tajriba • {doc.rating} ★
+                    {localizeSpecialty(doc.specialty, lang)} •{' '}
+                    {t(lang, 'exp_years', { n: doc.experience_years })} • {doc.rating} ★
                   </div>
                 </div>
               </div>
@@ -407,12 +421,12 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
             className="bg-light-surface-container-lowest rounded-xl p-gutter-lg border border-light-outline-variant flex flex-col gap-gutter-sm"
           >
             <h3 className="font-title text-title-sm text-light-on-surface flex items-center gap-1.5">
-              <Plus className="w-4 h-4 text-light-primary" /> Yangi shifokor qo‘shish
+              <Plus className="w-4 h-4 text-light-primary" /> {t(lang, 'add_doctor_title')}
             </h3>
             <input
               type="text"
               required
-              placeholder="Dr. Ism Familiya"
+              placeholder={t(lang, 'doctor_name_ph')}
               value={newDoc.name}
               onChange={(e) => setNewDoc({ ...newDoc, name: e.target.value })}
               className="px-3 py-2 rounded-md border border-light-outline-variant text-body-md"
@@ -421,14 +435,14 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
               <input
                 type="text"
                 required
-                placeholder="Mutaxassisligi"
+                placeholder={t(lang, 'specialty_ph')}
                 value={newDoc.specialty}
                 onChange={(e) => setNewDoc({ ...newDoc, specialty: e.target.value })}
                 className="px-3 py-2 rounded-md border border-light-outline-variant text-body-sm"
               />
               <input
                 type="number"
-                placeholder="Tajriba (yil)"
+                placeholder={t(lang, 'exp_ph')}
                 min="0"
                 value={newDoc.experience_years}
                 onChange={(e) => setNewDoc({ ...newDoc, experience_years: e.target.value })}
@@ -439,7 +453,7 @@ export default function AdminSettingsPage({ adminId, onCatalogChanged, showToast
               type="submit"
               className="py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-md hover:opacity-95"
             >
-              Shifokorni qo‘shish
+              {t(lang, 'add_doctor_btn')}
             </button>
           </form>
         </section>

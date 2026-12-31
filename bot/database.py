@@ -143,10 +143,26 @@ class Database:
                 full_name TEXT NOT NULL,
                 username TEXT,
                 phone TEXT,
+                lang TEXT NOT NULL DEFAULT 'uz',
                 created_at TEXT NOT NULL
             )
             """
         )
+
+        # Safe migration for users.lang
+        try:
+            if self.is_postgres:
+                await self.execute(
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS lang TEXT NOT NULL DEFAULT 'uz'"
+                )
+            else:
+                ucols = await self.fetchall("PRAGMA table_info(users)")
+                if "lang" not in {c["name"] for c in ucols}:
+                    await self.execute(
+                        "ALTER TABLE users ADD COLUMN lang TEXT NOT NULL DEFAULT 'uz'"
+                    )
+        except Exception as exc:
+            logger.warning("Migration warning for users.lang: %s", exc)
 
         await self.execute(
             f"""
@@ -199,6 +215,7 @@ class Database:
                 old_time_slot TEXT,
                 reschedule_reason TEXT,
                 old_reminder_sent {int_type} NOT NULL DEFAULT 0,
+                lang TEXT NOT NULL DEFAULT 'uz',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             )
@@ -211,6 +228,7 @@ class Database:
             ("old_time_slot", "TEXT"),
             ("reschedule_reason", "TEXT"),
             ("old_reminder_sent", f"{int_type} NOT NULL DEFAULT 0"),
+            ("lang", "TEXT NOT NULL DEFAULT 'uz'"),
         ]:
             try:
                 if self.is_postgres:
@@ -392,22 +410,46 @@ class Database:
         full_name: str,
         username: Optional[str] = None,
         phone: Optional[str] = None,
+        lang: Optional[str] = None,
     ) -> dict[str, Any]:
         existing = await self.fetchone("SELECT * FROM users WHERE telegram_id = ?", (telegram_id,))
         if existing:
             new_phone = phone if phone else existing.get("phone")
             new_username = username if username is not None else existing.get("username")
+            # Keep user's saved language unless explicitly missing
+            saved_lang = existing.get("lang") or (lang if lang in ("uz", "ru", "en") else "uz")
             await self.execute(
-                "UPDATE users SET full_name = ?, username = ?, phone = ? WHERE telegram_id = ?",
-                (full_name, new_username, new_phone, telegram_id),
+                "UPDATE users SET full_name = ?, username = ?, phone = ?, lang = ? WHERE telegram_id = ?",
+                (full_name, new_username, new_phone, saved_lang, telegram_id),
             )
             return await self.fetchone("SELECT * FROM users WHERE telegram_id = ?", (telegram_id,))  # type: ignore
         now_s = now_tashkent_str()
+        init_lang = lang if lang in ("uz", "ru", "en") else "uz"
         await self.execute(
-            "INSERT INTO users (telegram_id, full_name, username, phone, created_at) VALUES (?, ?, ?, ?, ?)",
-            (telegram_id, full_name, username, phone, now_s),
+            "INSERT INTO users (telegram_id, full_name, username, phone, lang, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (telegram_id, full_name, username, phone, init_lang, now_s),
         )
         return await self.fetchone("SELECT * FROM users WHERE telegram_id = ?", (telegram_id,))  # type: ignore
+
+    async def get_user_lang(self, telegram_id: int) -> str:
+        row = await self.fetchone("SELECT lang FROM users WHERE telegram_id = ?", (telegram_id,))
+        val = (row or {}).get("lang")
+        return val if val in ("uz", "ru", "en") else "uz"
+
+    async def set_user_lang(self, telegram_id: int, lang: str) -> str:
+        clean = lang if lang in ("uz", "ru", "en") else "uz"
+        existing = await self.fetchone("SELECT id FROM users WHERE telegram_id = ?", (telegram_id,))
+        if existing:
+            await self.execute(
+                "UPDATE users SET lang = ? WHERE telegram_id = ?",
+                (clean, telegram_id),
+            )
+        else:
+            await self.execute(
+                "INSERT INTO users (telegram_id, full_name, username, phone, lang, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                (telegram_id, "Guest", None, None, clean, now_tashkent_str()),
+            )
+        return clean
 
     async def get_next_ticket_code(self) -> str:
         row = await self.fetchone("SELECT MAX(id) AS max_id FROM appointments")

@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Circle, Loader2 } from 'lucide-react';
 import { api } from '../lib/api';
-import { getNext7Days, formatPrice } from '../lib/format';
 import { hapticImpact } from '../lib/telegram';
+import {
+  t,
+  formatCurrency,
+  getNext7DaysLocalized,
+  localizeServiceName,
+  localizeSpecialty,
+} from '../i18n';
 
 export default function DoctorTimePage({
   selectedService,
@@ -13,10 +19,11 @@ export default function DoctorTimePage({
   onSelectDate,
   selectedSlot,
   onSelectSlot,
+  lang = 'uz',
   onBack,
   onContinue,
 }) {
-  const days = getNext7Days();
+  const days = getNext7DaysLocalized(lang);
   const activeDay = days.find((d) => d.iso === selectedDate) || days[0];
 
   const [slots, setSlots] = useState([]);
@@ -49,7 +56,6 @@ export default function DoctorTimePage({
           setFreeCount(res.free_count || 0);
           setDayBlocked(Boolean(res.day_blocked));
           setBlockReason(res.block_reason || '');
-          // Clear selected slot if it's no longer available
           const stillFree = (res.slots || []).find(
             (s) => s.time === selectedSlot && s.available
           );
@@ -78,11 +84,10 @@ export default function DoctorTimePage({
 
   return (
     <div className="flex flex-col flex-1 min-h-screen">
-      {/* Contextual Header */}
-      <header className="px-page-margin pt-gutter-xl pb-gutter-md flex items-center gap-gutter-md">
+      <header className="px-page-margin pt-gutter-lg pb-gutter-md flex items-center gap-gutter-md">
         <button
           type="button"
-          aria-label="Orqaga"
+          aria-label={t(lang, 'back')}
           onClick={() => {
             hapticImpact('light');
             onBack();
@@ -93,20 +98,21 @@ export default function DoctorTimePage({
         </button>
         <div className="min-w-0">
           <h1 className="font-headline text-headline-md text-light-on-surface">
-            Shifokor va vaqt
+            {t(lang, 'doctor_time_title')}
           </h1>
           {selectedService ? (
             <p className="font-body text-body-sm text-light-secondary truncate">
-              {selectedService.name} • {formatPrice(selectedService.price)}
+              {localizeServiceName(selectedService, lang)} • {formatCurrency(selectedService.price, lang)}
             </p>
           ) : null}
         </div>
       </header>
 
       <main className="flex-1 px-page-margin pb-section flex flex-col gap-section">
-        {/* Doctor Selection */}
         <section className="flex flex-col gap-gutter-md">
-          <h2 className="font-title text-title-md text-light-on-surface">Shifokorni tanlang</h2>
+          <h2 className="font-title text-title-md text-light-on-surface">
+            {t(lang, 'choose_doctor')}
+          </h2>
           <div className="flex flex-col gap-gutter-md">
             {doctors.map((doc) => {
               const isSelected = selectedDoctor?.id === doc.id;
@@ -135,7 +141,8 @@ export default function DoctorTimePage({
                         {doc.name}
                       </h3>
                       <p className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-                        {doc.specialty} • {doc.experience_years} yil tajriba • {doc.rating}{' '}
+                        {localizeSpecialty(doc.specialty, lang)} •{' '}
+                        {t(lang, 'exp_years', { n: doc.experience_years })} • {doc.rating}{' '}
                         <span className="text-star-gold">★</span>
                       </p>
                     </div>
@@ -151,10 +158,11 @@ export default function DoctorTimePage({
           </div>
         </section>
 
-        {/* Horizontal 7-Day Calendar Strip */}
         <section className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-md">
-            <h2 className="font-title text-title-md text-light-on-surface">Kunni tanlang</h2>
+            <h2 className="font-title text-title-md text-light-on-surface">
+              {t(lang, 'choose_day')}
+            </h2>
             <span className="font-label text-label-md text-light-secondary">
               {activeDay?.monthName}
             </span>
@@ -191,25 +199,29 @@ export default function DoctorTimePage({
           </div>
         </section>
 
-        {/* Time Slot Grid */}
         <section className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-md">
-            <h2 className="font-title text-title-md text-light-on-surface">Bo‘sh vaqtlar</h2>
+            <h2 className="font-title text-title-md text-light-on-surface">
+              {t(lang, 'free_slots')}
+            </h2>
             <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-              {loadingSlots ? 'Yuklanmoqda...' : `${freeCount} ta bo‘sh`}
+              {loadingSlots
+                ? t(lang, 'loading')
+                : t(lang, 'free_count', { n: freeCount })}
             </span>
           </div>
 
           {dayBlocked ? (
             <div className="px-gutter-lg py-gutter-md rounded-lg bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant font-body text-body-sm">
-              🚫 Bu kun yopilgan{blockReason ? `: ${blockReason}` : '. Iltimos, boshqa kunni tanlang.'}
+              {t(lang, 'day_blocked_prefix')}
+              {blockReason ? `: ${blockReason}` : t(lang, 'day_blocked_fallback')}
             </div>
           ) : null}
 
           {loadingSlots ? (
             <div className="py-8 flex items-center justify-center text-light-secondary gap-2">
               <Loader2 className="w-5 h-5 animate-spin" />
-              <span className="font-body text-body-sm">Jadval yangilanmoqda...</span>
+              <span className="font-body text-body-sm">{t(lang, 'updating_schedule')}</span>
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-gutter-md">
@@ -223,10 +235,10 @@ export default function DoctorTimePage({
                       disabled
                       title={
                         slot.reason === 'blocked' || slot.reason === 'blocked_day'
-                          ? slot.block_reason || 'Yopilgan'
+                          ? slot.block_reason || t(lang, 'slot_closed')
                           : slot.reason === 'booked'
-                          ? 'Band'
-                          : 'O‘tgan vaqt'
+                          ? t(lang, 'slot_booked')
+                          : t(lang, 'slot_past')
                       }
                       className="py-gutter-md rounded-md bg-light-surface-container text-light-on-surface-variant opacity-60 cursor-not-allowed"
                     >
@@ -259,7 +271,6 @@ export default function DoctorTimePage({
         </section>
       </main>
 
-      {/* Sticky Bottom CTA */}
       <footer className="sticky bottom-0 z-30 bg-light-background border-t border-light-outline-variant px-page-margin py-gutter-lg">
         <button
           type="button"
@@ -274,7 +285,7 @@ export default function DoctorTimePage({
               : 'bg-light-surface-container-high text-light-on-surface-variant cursor-not-allowed shadow-none'
           }`}
         >
-          Davom etish →
+          {t(lang, 'continue_btn')}
         </button>
       </footer>
     </div>

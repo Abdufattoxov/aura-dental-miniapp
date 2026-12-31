@@ -1,21 +1,22 @@
 import React from 'react';
 import { Home, Stethoscope, CalendarDays } from 'lucide-react';
 import { hapticImpact } from '../lib/telegram';
+import { t } from '../i18n';
 
 const TABS = [
-  { id: 'home', label: 'Asosiy', icon: Home },
-  { id: 'services', label: 'Xizmatlar', icon: Stethoscope },
-  { id: 'my-appointments', label: 'Qabullarim', icon: CalendarDays },
+  { id: 'home', key: 'nav_home', icon: Home },
+  { id: 'services', key: 'nav_services', icon: Stethoscope },
+  { id: 'my-appointments', key: 'nav_my_appts', icon: CalendarDays },
 ];
 
-export default function ClientBottomNav({ activeTab, onNavigate }) {
+export default function ClientBottomNav({ activeTab, onNavigate, lang = 'uz' }) {
   return (
     <nav
-      aria-label="Asosiy navigatsiya"
+      aria-label="Navigation"
       className="sticky bottom-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant rounded-t-xl px-gutter-lg py-gutter-sm shadow-sm"
     >
       <div role="tablist" className="grid grid-cols-3 gap-gutter-xs">
-        {TABS.map(({ id, label, icon: Icon }) => {
+        {TABS.map(({ id, key, icon: Icon }) => {
           const active = activeTab === id;
           return (
             <button
@@ -34,7 +35,7 @@ export default function ClientBottomNav({ activeTab, onNavigate }) {
               }`}
             >
               <Icon className="w-5 h-5" strokeWidth={active ? 2.4 : 1.9} />
-              <span className="font-label text-label-sm">{label}</span>
+              <span className="font-label text-label-sm">{t(lang, key)}</span>
             </button>
           );
         })}

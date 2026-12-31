@@ -32,6 +32,7 @@ from api_models import (
     RescheduleAppointmentRequest,
     ServiceCreateRequest,
     ServiceUpdateRequest,
+    UserLangRequest,
     UserSyncRequest,
 )
 from bot_handlers import (
@@ -290,12 +291,27 @@ async def get_me(
     uid_str = x_telegram_user_id or (str(telegram_id) if telegram_id is not None else "")
     uid = int(uid_str) if uid_str.lstrip("-").isdigit() else None
     is_admin = (uid in ADMIN_IDS) if uid is not None else False
+    lang = await db.get_user_lang(uid) if uid is not None else "uz"
     return {
         "telegram_id": uid,
         "is_admin": is_admin,
         "demo_mode": DEMO_MODE,
         "can_access_admin": is_admin or DEMO_MODE,
+        "lang": lang,
     }
+
+
+@app.post("/api/user/lang")
+async def set_user_language(
+    payload: UserLangRequest,
+    x_telegram_user_id: Optional[str] = Header(default=None),
+):
+    uid_str = x_telegram_user_id or (str(payload.telegram_id) if payload.telegram_id is not None else "")
+    uid = int(uid_str) if uid_str.lstrip("-").isdigit() else None
+    if uid is None:
+        return {"ok": True, "lang": payload.lang}
+    saved = await db.set_user_lang(uid, payload.lang)
+    return {"ok": True, "telegram_id": uid, "lang": saved}
 
 
 @app.post("/api/users/sync")
@@ -305,6 +321,7 @@ async def sync_user(payload: UserSyncRequest):
         full_name=payload.full_name,
         username=payload.username,
         phone=payload.phone,
+        lang=payload.lang,
     )
     is_admin = payload.telegram_id in ADMIN_IDS
     return {
@@ -312,6 +329,7 @@ async def sync_user(payload: UserSyncRequest):
         "is_admin": is_admin,
         "demo_mode": DEMO_MODE,
         "can_access_admin": is_admin or DEMO_MODE,
+        "lang": user.get("lang") or "uz",
     }
 
 
@@ -402,8 +420,12 @@ async def create_appointment(payload: AppointmentCreateRequest):
             telegram_id=payload.user_telegram_id,
             full_name=payload.patient_name,
             phone=payload.phone,
+            lang=payload.lang,
         )
 
+    appt_lang = payload.lang if payload.lang in ("uz", "ru", "en") else (
+        await db.get_user_lang(payload.user_telegram_id) if payload.user_telegram_id else "uz"
+    )
     ticket_code = await db.get_next_ticket_code()
     now_s = now_tashkent_str()
     expected_amount = int(service["price"])
@@ -415,8 +437,8 @@ async def create_appointment(payload: AppointmentCreateRequest):
                 ticket_code, user_telegram_id, patient_name, phone,
                 service_id, doctor_id, date, time_slot,
                 expected_amount, actual_amount, status, notes,
-                reminder_sent, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'pending', ?, 0, ?, ?)
+                reminder_sent, lang, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'pending', ?, 0, ?, ?, ?)
             """,
             (
                 ticket_code,
@@ -429,6 +451,7 @@ async def create_appointment(payload: AppointmentCreateRequest):
                 payload.time_slot,
                 expected_amount,
                 (payload.notes or "").strip(),
+                appt_lang,
                 now_s,
                 now_s,
             ),
@@ -859,6 +882,7 @@ async def admin_list_clients(
 
 @app.get("/api/admin/export-excel")
 async def admin_export_excel(
+    lang: Optional[str] = Query(default="uz"),
     x_telegram_user_id: Optional[str] = Header(default=None),
     admin_id: Optional[int] = Query(default=None),
 ):
@@ -884,7 +908,7 @@ async def admin_export_excel(
         for a in appts
         if a["status"] == "completed"
     )
-    stream = build_excel_report(appts, clients, expected_revenue, actual_revenue)
+    stream = build_excel_report(appts, clients, expected_revenue, actual_revenue, lang=lang or "uz")
     filename = f"aura_dental_hisobot_{today_tashkent_str()}.xlsx"
     return StreamingResponse(
         stream,

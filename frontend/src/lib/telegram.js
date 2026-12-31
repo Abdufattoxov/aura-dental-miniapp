@@ -32,9 +32,10 @@ export function getTelegramUser() {
   if (user && user.id) {
     return {
       telegram_id: Number(user.id),
-      first_name: user.first_name || 'Mehmon',
-      full_name: [user.first_name, user.last_name].filter(Boolean).join(' ').trim() || 'Mehmon',
+      first_name: user.first_name || 'Guest',
+      full_name: [user.first_name, user.last_name].filter(Boolean).join(' ').trim() || 'Guest',
       username: user.username || null,
+      language_code: user.language_code || 'uz',
       is_mock: false,
     };
   }
@@ -44,6 +45,7 @@ export function getTelegramUser() {
     first_name: MOCK_USER.first_name,
     full_name: [MOCK_USER.first_name, MOCK_USER.last_name].filter(Boolean).join(' ').trim(),
     username: MOCK_USER.username,
+    language_code: 'uz',
     is_mock: true,
   };
 }

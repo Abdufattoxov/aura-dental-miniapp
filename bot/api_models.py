@@ -7,6 +7,12 @@ class UserSyncRequest(BaseModel):
     full_name: str = Field(..., min_length=1, max_length=120)
     username: Optional[str] = None
     phone: Optional[str] = None
+    lang: Optional[str] = None
+
+
+class UserLangRequest(BaseModel):
+    telegram_id: Optional[int] = None
+    lang: str = Field(..., pattern=r"^(uz|ru|en)$")
 
 
 class AppointmentCreateRequest(BaseModel):
@@ -18,6 +24,7 @@ class AppointmentCreateRequest(BaseModel):
     date: str = Field(..., pattern=r"^\d{4}-\d{2}-\d{2}$")
     time_slot: str = Field(..., pattern=r"^\d{2}:\d{2}$")
     notes: Optional[str] = ""
+    lang: Optional[str] = Field(default="uz", pattern=r"^(uz|ru|en)$")
 
 
 class AppointmentStatusUpdateRequest(BaseModel):

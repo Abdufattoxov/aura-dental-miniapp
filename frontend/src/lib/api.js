@@ -31,6 +31,12 @@ export const api = {
   getClinic: () => request('/api/clinic'),
   getMe: (telegramId) =>
     request(`/api/me?telegram_id=${encodeURIComponent(telegramId || '')}`, {}, telegramId),
+  setUserLang: (telegramId, lang) =>
+    request(
+      '/api/user/lang',
+      { method: 'POST', body: JSON.stringify({ telegram_id: telegramId, lang }) },
+      telegramId
+    ),
   syncUser: (user) =>
     request('/api/users/sync', {
       method: 'POST',
@@ -87,8 +93,8 @@ export const api = {
     request(`/api/admin/blocked-slots/${slotId}`, { method: 'DELETE' }, adminId),
   getAdminClients: (q, adminId) =>
     request(`/api/admin/clients?q=${encodeURIComponent(q || '')}`, {}, adminId),
-  getExcelExportUrl: (adminId) =>
-    `${API_BASE}/api/admin/export-excel?admin_id=${encodeURIComponent(adminId || '')}`,
+  getExcelExportUrl: (adminId, lang = 'uz') =>
+    `${API_BASE}/api/admin/export-excel?admin_id=${encodeURIComponent(adminId || '')}&lang=${encodeURIComponent(lang)}`,
   createService: (payload, adminId) =>
     request('/api/admin/services', { method: 'POST', body: JSON.stringify(payload) }, adminId),
   updateService: (id, payload, adminId) =>

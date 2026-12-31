@@ -13,8 +13,8 @@ import {
   Plus,
   Gem,
 } from 'lucide-react';
-import { formatPrice } from '../lib/format';
 import { hapticImpact } from '../lib/telegram';
+import { t, formatCurrency, localizeServiceName } from '../i18n';
 
 function getServiceIcon(iconName) {
   switch (iconName) {
@@ -37,6 +37,7 @@ export default function HomePage({
   user,
   clinic,
   services,
+  lang = 'uz',
   onQuickBook,
   onSelectService,
   onOpenServices,
@@ -46,17 +47,16 @@ export default function HomePage({
 
   return (
     <div className="flex flex-col flex-1">
-      {/* Top Greeting Header */}
-      <header className="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <header className="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-label text-label-md text-light-secondary">Aura Dental</span>
           <h1 className="font-headline text-headline-md text-light-on-surface text-balance">
-            Assalomu alaykum, {user?.first_name || 'Aziz'} 👋
+            {t(lang, 'greeting')}, {user?.first_name || 'Aziz'} 👋
           </h1>
         </div>
         <button
           type="button"
-          aria-label="Bildirishnomalar"
+          aria-label="Notifications"
           onClick={() => hapticImpact('light')}
           className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-sm hover:bg-light-surface-container-low active:scale-95 transition-transform duration-state-change shrink-0"
         >
@@ -65,9 +65,7 @@ export default function HomePage({
         </button>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 px-page-margin pb-section flex flex-col gap-section">
-        {/* Hero Clinic Card */}
         <article className="bg-light-surface-container-lowest rounded-xl p-gutter-xl shadow-clinical border border-light-outline-variant flex flex-col gap-gutter-lg">
           <header className="flex items-start justify-between gap-gutter-md">
             <div className="flex items-center gap-gutter-md">
@@ -79,7 +77,7 @@ export default function HomePage({
                   {clinic?.name || 'Aura Dental'}
                 </h2>
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  {clinic?.subtitle || 'Premium stomatologiya klinikasi'}
+                  {t(lang, 'clinic_subtitle')}
                 </span>
               </div>
             </div>
@@ -87,7 +85,7 @@ export default function HomePage({
               <span className="font-label text-label-md tabular-nums text-light-on-surface">
                 {clinic?.rating || 4.9} <span className="text-star-gold">★</span>{' '}
                 <span className="text-light-on-surface-variant font-normal">
-                  ({clinic?.review_count || 128} ta)
+                  ({clinic?.review_count || 128} {t(lang, 'reviews')})
                 </span>
               </span>
             </div>
@@ -100,11 +98,11 @@ export default function HomePage({
               <div className="flex items-center gap-gutter-sm text-light-on-surface-variant">
                 <Clock className="w-4 h-4 text-light-secondary shrink-0" />
                 <span className="font-body text-body-md text-light-on-surface tabular-nums">
-                  {clinic?.hours || 'Du–Sha, 09:00–20:00'}
+                  {t(lang, 'clinic_hours')}
                 </span>
               </div>
               <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
-                Ochiq
+                {t(lang, 'open_now')}
               </span>
             </div>
 
@@ -112,7 +110,7 @@ export default function HomePage({
               <div className="flex items-center gap-gutter-sm text-light-on-surface-variant">
                 <MapPin className="w-4 h-4 text-light-secondary shrink-0" />
                 <span className="font-body text-body-md text-light-on-surface">
-                  {clinic?.address || 'Toshkent, Chilonzor'}
+                  {t(lang, 'clinic_address')}
                 </span>
               </div>
               <a
@@ -123,13 +121,12 @@ export default function HomePage({
                 className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-primary hover:bg-light-primary-container transition-colors duration-state-change"
               >
                 <Navigation className="w-3.5 h-3.5" />
-                <span className="font-label text-label-md">Xarita</span>
+                <span className="font-label text-label-md">{t(lang, 'map')}</span>
               </a>
             </div>
           </div>
         </article>
 
-        {/* Prominent Emerald CTA Card */}
         <button
           type="button"
           onClick={() => {
@@ -140,10 +137,10 @@ export default function HomePage({
         >
           <div className="flex flex-col gap-gutter-xs">
             <h2 className="font-title text-title-lg text-light-on-primary">
-              Tezkor qabulga yozilish
+              {t(lang, 'quick_book_title')}
             </h2>
             <p className="font-body text-body-md text-light-primary-container">
-              30 soniyada bo‘sh vaqtni band qiling
+              {t(lang, 'quick_book_sub')}
             </p>
           </div>
           <span className="w-11 h-11 rounded-full bg-light-on-primary/15 flex items-center justify-center shrink-0">
@@ -151,10 +148,11 @@ export default function HomePage({
           </span>
         </button>
 
-        {/* Horizontal Carousel: Ommabop xizmatlar */}
         <section className="flex flex-col gap-gutter-md">
           <div className="flex items-center justify-between gap-gutter-md">
-            <h2 className="font-title text-title-lg text-light-on-surface">Ommabop xizmatlar</h2>
+            <h2 className="font-title text-title-lg text-light-on-surface">
+              {t(lang, 'popular_services')}
+            </h2>
             <button
               type="button"
               onClick={() => {
@@ -163,7 +161,7 @@ export default function HomePage({
               }}
               className="inline-flex items-center gap-gutter-xs text-light-secondary hover:opacity-80"
             >
-              <span className="font-label text-label-md">Barchasi</span>
+              <span className="font-label text-label-md">{t(lang, 'view_all')}</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
@@ -186,20 +184,15 @@ export default function HomePage({
                       <Icon className="w-5 h-5" />
                     </div>
                     <h3 className="font-title text-title-md text-light-on-surface line-clamp-2">
-                      {svc.name}
+                      {localizeServiceName(svc, lang)}
                     </h3>
                     <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
-                      {svc.duration_min} daq •{' '}
-                      {svc.category === 'estetika'
-                        ? 'Estetika'
-                        : svc.category === 'implant'
-                        ? 'Implant'
-                        : 'Davolash'}
+                      {svc.duration_min} {t(lang, 'min')} • {t(lang, `cat_${svc.category}`)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant w-full">
                     <span className="font-title text-title-sm text-light-primary tabular-nums">
-                      {formatPrice(svc.price)}
+                      {formatCurrency(svc.price, lang)}
                     </span>
                     <ArrowRight className="w-4 h-4 text-light-secondary shrink-0" />
                   </div>

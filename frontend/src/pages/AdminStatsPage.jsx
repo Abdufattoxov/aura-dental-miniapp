@@ -1,9 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { Calendar, Users, CalendarCheck, Loader2 } from 'lucide-react';
 import { api } from '../lib/api';
-import { formatPrice, formatShortMillions } from '../lib/format';
+import { t, formatCurrency, formatShortMillionsLocalized } from '../i18n';
 
-export default function AdminStatsPage({ adminId, showToast }) {
+const DAY_LABELS = {
+  uz: ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'],
+  ru: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+  en: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
+};
+
+function getDayShortLabel(isoDate, fallback, lang) {
+  if (!isoDate) return fallback;
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3) return fallback;
+  const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+  const jsDay = dt.getDay(); // 0=Sun..6=Sat
+  const monIdx = jsDay === 0 ? 6 : jsDay - 1;
+  return (DAY_LABELS[lang] || DAY_LABELS.uz)[monIdx] || fallback;
+}
+
+export default function AdminStatsPage({ adminId, lang = 'uz', showToast }) {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -13,7 +29,7 @@ export default function AdminStatsPage({ adminId, showToast }) {
       const data = await api.getAdminStats(adminId);
       setStats(data);
     } catch (err) {
-      showToast(err.message || 'Statistikani yuklab bo‘lmadi', 'error');
+      showToast(err.message || t(lang, 'error_generic'), 'error');
     } finally {
       setLoading(false);
     }
@@ -28,10 +44,12 @@ export default function AdminStatsPage({ adminId, showToast }) {
 
   return (
     <div className="flex flex-col flex-1">
-      <header className="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <header className="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
           <span className="font-label text-label-md text-light-secondary">Aura Dental</span>
-          <h1 className="font-headline text-headline-lg text-light-on-surface">Admin Panel</h1>
+          <h1 className="font-headline text-headline-lg text-light-on-surface">
+            {t(lang, 'admin_panel')}
+          </h1>
         </div>
         <button
           type="button"
@@ -39,7 +57,7 @@ export default function AdminStatsPage({ adminId, showToast }) {
           className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm text-light-on-surface hover:border-light-primary transition-colors shrink-0"
         >
           <Calendar className="w-4 h-4 text-light-secondary" />
-          <span className="font-label text-label-md">Bugun / Shu hafta</span>
+          <span className="font-label text-label-md">{t(lang, 'today_week')}</span>
         </button>
       </header>
 
@@ -47,105 +65,102 @@ export default function AdminStatsPage({ adminId, showToast }) {
         {loading ? (
           <div className="py-12 flex items-center justify-center text-light-secondary gap-2">
             <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="font-body text-body-md">Yuklanmoqda...</span>
+            <span className="font-body text-body-md">{t(lang, 'loading')}</span>
           </div>
         ) : (
           <>
-            {/* 2x2 KPI Metric Cards Grid */}
             <section
-              aria-label="Asosiy ko‘rsatkichlar"
+              aria-label="KPI"
               className="grid grid-cols-2 gap-gutter-md items-stretch"
             >
-              {/* KPI 1: Haqiqiy tushum */}
               <article className="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-clinical border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    Haqiqiy tushum
+                    {t(lang, 'kpi_actual')}
                   </span>
                   <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container tabular-nums shrink-0">
-                    Keldi
+                    {t(lang, 'kpi_arrived')}
                   </span>
                 </div>
                 <div className="flex flex-col gap-gutter-xs">
                   <span className="font-title text-title-lg text-light-on-surface tabular-nums leading-tight">
-                    {formatPrice(stats?.actual_revenue || 0)}
+                    {formatCurrency(stats?.actual_revenue || 0, lang)}
                   </span>
                   <span className="font-label text-label-sm text-light-secondary">
-                    {stats?.completed_count || 0} ta yakunlangan
+                    {t(lang, 'kpi_completed_cnt', { n: stats?.completed_count || 0 })}
                   </span>
                 </div>
               </article>
 
-              {/* KPI 2: Kutilayotgan */}
               <article className="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-clinical border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    Kutilayotgan
+                    {t(lang, 'kpi_expected')}
                   </span>
                   <span className="font-label text-label-sm px-gutter-sm py-gutter-xs rounded-full bg-star-gold/15 text-light-on-surface shrink-0">
-                    Faol
+                    {t(lang, 'kpi_active')}
                   </span>
                 </div>
                 <div className="flex flex-col gap-gutter-xs">
                   <span className="font-title text-title-lg text-light-on-surface tabular-nums leading-tight">
-                    {formatPrice(stats?.expected_revenue || 0)}
+                    {formatCurrency(stats?.expected_revenue || 0, lang)}
                   </span>
                   <span className="font-label text-label-sm text-light-on-surface-variant">
-                    {stats?.active_count || 0} ta faol yozuv
+                    {t(lang, 'kpi_active_cnt', { n: stats?.active_count || 0 })}
                   </span>
                 </div>
               </article>
 
-              {/* KPI 3: Obunachilar */}
               <article className="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-clinical border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    Obunachilar
+                    {t(lang, 'kpi_subs')}
                   </span>
                   <Users className="w-4 h-4 text-light-secondary" />
                 </div>
                 <div className="flex flex-col gap-gutter-xs">
                   <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
-                    {stats?.total_subscribers || 0} ta
+                    {t(lang, 'items_count', { n: stats?.total_subscribers || 0 })}
                   </span>
                   <span className="font-label text-label-sm text-light-secondary tabular-nums">
-                    +{stats?.today_subscribers || 0} bugun
+                    {t(lang, 'kpi_today_plus', { n: stats?.today_subscribers || 0 })}
                   </span>
                 </div>
               </article>
 
-              {/* KPI 4: Bugungi qabullar */}
               <article className="h-full bg-light-surface-container-lowest rounded-lg p-gutter-md shadow-clinical border border-light-outline-variant flex flex-col justify-between gap-gutter-md">
                 <div className="flex items-center justify-between gap-gutter-xs">
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    Bugungi qabullar
+                    {t(lang, 'kpi_today_appts')}
                   </span>
                   <CalendarCheck className="w-4 h-4 text-light-primary" />
                 </div>
                 <div className="flex flex-col gap-gutter-xs">
                   <span className="font-headline text-headline-md text-light-on-surface tabular-nums">
-                    {stats?.today_appointments || 0} ta
+                    {t(lang, 'items_count', { n: stats?.today_appointments || 0 })}
                   </span>
                   <span className="font-label text-label-sm text-light-on-surface-variant tabular-nums">
-                    {stats?.today_completed || 0} keldi • {stats?.today_active || 0} kutilmoqda
+                    {t(lang, 'kpi_today_breakdown', {
+                      c: stats?.today_completed || 0,
+                      a: stats?.today_active || 0,
+                    })}
                   </span>
                 </div>
               </article>
             </section>
 
-            {/* Weekly Revenue Bar Chart Card */}
             <article className="bg-light-surface-container-lowest rounded-xl p-gutter-xl shadow-clinical border border-light-outline-variant flex flex-col gap-gutter-lg">
               <header className="flex items-center justify-between gap-gutter-md">
                 <div className="flex flex-col gap-gutter-xs">
                   <h2 className="font-title text-title-lg text-light-on-surface">
-                    Haftalik tushum
+                    {t(lang, 'weekly_rev')}
                   </h2>
                   <span className="font-body text-body-sm text-light-on-surface-variant">
-                    So‘nggi 7 kunlik haqiqiy dinamika
+                    {t(lang, 'weekly_sub')}
                   </span>
                 </div>
                 <span className="font-label text-label-md px-gutter-md py-gutter-xs rounded-full bg-mint-tint text-light-primary tabular-nums shrink-0">
-                  {formatShortMillions(stats?.weekly_total || 0)}
+                  {formatShortMillionsLocalized(stats?.weekly_total || 0, lang)}
                 </span>
               </header>
 
@@ -165,7 +180,7 @@ export default function AdminStatsPage({ adminId, showToast }) {
                     <div
                       key={day.date}
                       className="flex flex-col items-center gap-gutter-sm h-full justify-end"
-                      title={`${day.date}: ${formatPrice(day.revenue)}`}
+                      title={`${day.date}: ${formatCurrency(day.revenue, lang)}`}
                     >
                       <div className="w-full flex-1 flex items-end">
                         <div
@@ -178,7 +193,7 @@ export default function AdminStatsPage({ adminId, showToast }) {
                           isToday ? 'text-light-primary font-semibold' : 'text-light-on-surface-variant'
                         }`}
                       >
-                        {day.label}
+                        {getDayShortLabel(day.date, day.label, lang)}
                       </span>
                     </div>
                   );

@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { CalendarX2, Loader2 } from 'lucide-react';
 import TicketCard from '../components/TicketCard';
 import { api } from '../lib/api';
-import { formatPrice, canCancelAppointment } from '../lib/format';
+import { canCancelAppointment } from '../lib/format';
 import { hapticImpact, hapticNotification } from '../lib/telegram';
+import { t, formatCurrency } from '../i18n';
 
 export default function MyAppointmentsPage({
   user,
   clinic,
+  lang = 'uz',
   onQuickBook,
   showToast,
 }) {
@@ -22,7 +24,7 @@ export default function MyAppointmentsPage({
       const data = await api.getMyAppointments(user.telegram_id);
       setItems(data || []);
     } catch {
-      showToast('Qabullarni yuklab bo‘lmadi', 'error');
+      showToast(t(lang, 'error_generic'), 'error');
     } finally {
       setLoading(false);
     }
@@ -38,11 +40,11 @@ export default function MyAppointmentsPage({
     try {
       await api.cancelAppointment(appt.id, user.telegram_id);
       hapticNotification('success');
-      showToast(`№ ${appt.ticket_code} qabul bekor qilindi`);
+      showToast(t(lang, 'toast_cancelled', { code: appt.ticket_code }));
       await loadAppointments();
     } catch (err) {
       hapticNotification('error');
-      showToast(err.message || 'Bekor qilib bo‘lmadi', 'error');
+      showToast(err.message || t(lang, 'error_generic'), 'error');
     } finally {
       setCancellingId(null);
     }
@@ -50,10 +52,12 @@ export default function MyAppointmentsPage({
 
   return (
     <div className="flex flex-col flex-1">
-      <header className="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
-        <h1 className="font-headline text-headline-lg text-light-on-surface">Qabullarim</h1>
+      <header className="px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+        <h1 className="font-headline text-headline-lg text-light-on-surface">
+          {t(lang, 'my_appts_title')}
+        </h1>
         <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">
-          {items.length} ta
+          {t(lang, 'items_count', { n: items.length })}
         </span>
       </header>
 
@@ -61,7 +65,7 @@ export default function MyAppointmentsPage({
         {loading ? (
           <div className="py-12 flex items-center justify-center text-light-secondary gap-2">
             <Loader2 className="w-5 h-5 animate-spin" />
-            <span className="font-body text-body-md">Yuklanmoqda...</span>
+            <span className="font-body text-body-md">{t(lang, 'loading')}</span>
           </div>
         ) : items.length === 0 ? (
           <div className="bg-light-surface-container-lowest rounded-xl p-gutter-xl shadow-clinical border border-light-outline-variant flex flex-col items-center text-center gap-gutter-md mt-4">
@@ -70,10 +74,10 @@ export default function MyAppointmentsPage({
             </div>
             <div className="flex flex-col gap-gutter-xs">
               <h2 className="font-title text-title-md text-light-on-surface">
-                Hozircha qabullaringiz yo‘q
+                {t(lang, 'no_appts_title')}
               </h2>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Shifokor va qulay vaqtni 30 soniyada tanlang.
+                {t(lang, 'no_appts_sub')}
               </p>
             </div>
             <button
@@ -81,7 +85,7 @@ export default function MyAppointmentsPage({
               onClick={onQuickBook}
               className="px-gutter-xl py-gutter-md rounded-lg bg-light-primary text-light-on-primary font-label text-label-lg hover:opacity-95 active:scale-95 transition-transform"
             >
-              Qabulga yozilish
+              {t(lang, 'book_cta')}
             </button>
           </div>
         ) : (
@@ -90,17 +94,18 @@ export default function MyAppointmentsPage({
             const allowedToCancel = isActive && canCancelAppointment(appt.date, appt.time_slot);
             return (
               <div key={appt.id} className="flex flex-col gap-gutter-sm">
-                <TicketCard appointment={appt} mapUrl={clinic?.map_url} />
+                <TicketCard appointment={appt} mapUrl={clinic?.map_url} lang={lang} />
                 <div className="bg-light-surface-container-lowest rounded-lg px-gutter-lg py-gutter-md border border-light-outline-variant flex items-center justify-between gap-gutter-md">
                   <div className="flex flex-col gap-0.5 min-w-0">
                     <span className="font-title text-title-sm text-light-on-surface truncate">
                       {appt.service_name}
                     </span>
                     <span className="font-label text-label-sm text-light-primary tabular-nums">
-                      {formatPrice(
+                      {formatCurrency(
                         appt.status === 'completed' && appt.actual_amount != null
                           ? appt.actual_amount
-                          : appt.expected_amount
+                          : appt.expected_amount,
+                        lang
                       )}
                     </span>
                   </div>
@@ -109,18 +114,14 @@ export default function MyAppointmentsPage({
                       type="button"
                       disabled={!allowedToCancel || cancellingId === appt.id}
                       onClick={() => handleCancel(appt)}
-                      title={
-                        allowedToCancel
-                          ? 'Qabulni bekor qilish'
-                          : 'Kamida 2 soat oldin bekor qilish mumkin'
-                      }
+                      title={t(lang, 'cancel_rule')}
                       className={`shrink-0 px-gutter-md py-gutter-xs rounded-md font-label text-label-md border transition-colors ${
                         allowedToCancel
                           ? 'border-light-error text-light-error hover:bg-light-error-container'
                           : 'border-light-outline-variant text-light-on-surface-variant opacity-60 cursor-not-allowed'
                       }`}
                     >
-                      {cancellingId === appt.id ? 'Kutish...' : 'Bekor qilish'}
+                      {cancellingId === appt.id ? t(lang, 'cancel_wait') : t(lang, 'cancel_btn')}
                     </button>
                   ) : null}
                 </div>
