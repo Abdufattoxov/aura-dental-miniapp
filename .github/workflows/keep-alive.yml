@@ -1,0 +1,16 @@
+name: Keep Render Alive
+
+on:
+  schedule:
+    # Ping every 10 minutes from external GitHub servers so Render Free stays awake
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Aura Dental /health
+        run: |
+          curl -fsS --max-time 60 https://aura-dental-miniapp.onrender.com/health
+          echo ""
